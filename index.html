@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>প্রত্যয়নপত্র জেনারেটর</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f1ec;--card:#fff;--tx:#1d1b18;--mu:#6b655c;--bd:#ddd6ca;--ac:#1f7a4d;--acx:#fff;--s:1;--op:.12;--bgw:560;--fz:1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1917;--card:#262421;--tx:#efeae1;--mu:#a29a8c;--bd:#3b3833;--ac:#3fb67b;--acx:#0d1f16}}
+:root[data-theme="dark"]{--bg:#1a1917;--card:#262421;--tx:#efeae1;--mu:#a29a8c;--bd:#3b3833;--ac:#3fb67b;--acx:#0d1f16}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI','Kalpurush',system-ui,sans-serif;font-size:15px;line-height:1.5}
+.app{display:flex;flex-wrap:wrap;gap:16px;padding:16px;align-items:flex-start}
+.side{flex:0 0 340px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.stage{flex:1 1 560px;min-width:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+input[type=text],input[type=number],textarea{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:70px;font-size:13px}
+input[type=range]{width:100%}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px;color:var(--tx)}
+.chk input{width:auto}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 12px;border-radius:8px}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.hint{font-size:12.5px;color:var(--mu);margin:6px 0 0}
+.st{font-size:13px;margin-top:8px;color:var(--ac);font-weight:600}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar input{width:70px;text-align:center}
+.pg{display:none;position:relative;width:calc(1104px*var(--s));height:calc(780px*var(--s));margin:0 auto 16px;box-shadow:0 2px 14px rgba(0,0,0,.25);overflow:hidden;background:#fdf1e0}
+.pg.cur{display:block}
+.cert{position:absolute;left:0;top:0;width:1104px;height:780px;transform:scale(var(--s));transform-origin:0 0;background:#fdf1e0;color:#111;font-family:'SLCustom','SolaimanLipi','Hind Siliguri','Noto Sans Bengali','Nirmala UI','Kalpurush',sans-serif;font-weight:500;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert.nf{background:#fff}
+.cert>*{position:absolute;z-index:1}
+.sh{left:0;width:1104px;height:0}
+.sh>*{position:absolute}
+.frame{left:40px;right:40px;top:30px;bottom:30px;border:12px solid #c9a06a;background:#fff8ee;z-index:0!important}
+.frame2{left:56px;right:56px;top:46px;bottom:46px;border:1px solid #c9a06a;z-index:0!important}
+.bgl{left:552px;top:415px;transform:translate(-50%,-50%);width:calc(var(--bgw)*1px);opacity:var(--op);z-index:0!important;max-height:640px;object-fit:contain}
+.c{left:0;width:1104px;text-align:center;white-space:nowrap}
+.row{display:flex;align-items:flex-end;gap:6px;white-space:nowrap;line-height:24px;font-size:calc(16.5px*var(--fz))}
+.f{display:inline-block;min-height:24px;line-height:24px;border-bottom:1.3px solid #111;text-align:center;padding:0 4px;white-space:nowrap;font-style:normal;font-weight:600}
+.f.x{flex:1;min-width:30px}
+.ph{left:501px;top:55px;width:92px;height:92px;border:2px dashed #b9a98c;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#a99a80;font-size:14px}
+.logo{left:501px;top:55px;width:92px;height:92px;object-fit:contain}
+.gt{left:788px;top:69px;width:242px;border-collapse:collapse;background:#fff;table-layout:fixed}
+.gt td,.gt th{border:1px solid #111;font-size:11.5px;text-align:center;padding:1px 2px;height:19px;font-weight:500}
+.gt th{background:#a8f04c;font-weight:700}
+.sig{width:212px;border-top:1.3px solid #111;text-align:center;font-size:calc(14.5px*var(--fz));padding-top:2px;line-height:20px}
+@media print{
+@page{size:A4 landscape;margin:0}
+:root{--s:1.01675!important;padding:0!important}
+html,body{background:#fff!important}
+.side,.bar,.ph{display:none!important}
+.app{display:block;padding:0}
+.stage{display:block}
+.pg{margin:0;box-shadow:none;break-inside:avoid}
+.pg+.pg{break-before:page}
+body[data-pm="all"] .pg{display:block}
+body[data-pm="one"] .pg{display:none}
+body[data-pm="one"] .pg.cur{display:block;break-before:auto}
+}
+</style>
+</head>
+<body data-pm="all">
+<div class="app">
+<aside class="side">
+ <div class="card">
+  <h2>১. Excel থেকে তথ্য</h2>
+  <input type="file" id="xl" accept=".xlsx,.xls,.csv">
+  <p class="hint">প্রথম সারিতে শিরোনাম রাখুন: <b>নাম, পিতা, মাতা, জন্ম তারিখ, রোল, গ্রেড</b>। ঐচ্ছিক: অর্জিত মাত্রা, ক্রমিক, বিদ্যালয়, উপজেলা, জেলা, প্রতিষ্ঠার সন।</p>
+  <label>অথবা Excel থেকে কপি করে এখানে পেস্ট করুন (শিরোনামসহ)</label>
+  <textarea id="paste" placeholder="নাম⇥পিতা⇥মাতা⇥জন্ম তারিখ⇥রোল⇥গ্রেড"></textarea>
+  <div class="row2"><button id="pl" class="p">পেস্ট থেকে লোড</button><button id="clr">তথ্য মুছুন</button></div>
+  <div class="st" id="st"></div>
+ </div>
+ <div class="card">
+  <h2>২. বিদ্যালয়ের তথ্য (সবার জন্য)</h2>
+  <label>বিদ্যালয়ের নাম</label><input type="text" id="sc">
+  <label>উপজেলা</label><input type="text" id="up">
+  <label>জেলা</label><input type="text" id="di">
+  <label>প্রতিষ্ঠার সন</label><input type="text" id="fo">
+  <label>শিক্ষাবর্ষ</label><input type="text" id="yr">
+  <div class="chk"><input type="checkbox" id="autoser"><span>ক্রমিক নং স্বয়ংক্রিয় বসান, শুরু:</span><input type="number" id="serstart" style="width:70px" min="1"></div>
+  <div class="chk"><input type="checkbox" id="autoatt"><span>অর্জিত মাত্রা ফাঁকা থাকলে গ্রেড থেকে বসান</span></div>
+  <div class="chk"><input type="checkbox" id="bn"><span>ইংরেজি অঙ্ক বাংলায় রূপান্তর</span></div>
+ </div>
+ <div class="card">
+  <h2>ফন্ট ও লেখার আকার</h2>
+  <p class="hint" style="margin-top:0">ফন্ট: <b>SolaimanLipi</b> (আপনার কম্পিউটারে ইনস্টল থাকলে স্বয়ংক্রিয় ব্যবহার হবে)। ইনস্টল না থাকলে নিচে ফন্ট ফাইল (.ttf) আপলোড করুন।</p>
+  <input type="file" id="fnt" accept=".ttf,.otf,.woff,.woff2">
+  <div class="st" id="fst"></div>
+  <label>লেখার আকার (সব লেখা): <b id="fzv"></b>%</label><input type="range" id="fz" min="70" max="140">
+  <div class="row2"><button id="rf">আপলোড করা ফন্ট সরান</button></div>
+ </div>
+ <div class="card">
+  <h2>৩. লোগো ও ব্যাকগ্রাউন্ড</h2>
+  <label>হেডার লোগোর আকার: <b id="hwv"></b> px</label><input type="range" id="hw" min="50" max="160">
+  <label>হেডার লোগো (উপরে মাঝে)</label><input type="file" id="hdr" accept="image/*">
+  <label>ব্যাকগ্রাউন্ড লোগো (মাঝখানে হালকা)</label><input type="file" id="bg" accept="image/*">
+  <label>ব্যাকগ্রাউন্ড অস্পষ্টতা (Opacity): <b id="opv"></b>%</label><input type="range" id="op" min="0" max="100">
+  <label>ব্যাকগ্রাউন্ড লোগোর আকার: <b id="bgwv"></b> px</label><input type="range" id="bgw" min="150" max="900">
+  <div class="chk"><input type="checkbox" id="frame"><span>বর্ডার ও ক্রিম ব্যাকগ্রাউন্ড দেখান</span></div>
+  <div class="row2"><button id="rh">হেডার লোগো সরান</button><button id="rb">ব্যাকগ্রাউন্ড সরান</button></div>
+ </div>
+ <div class="card">
+  <h2>৪. প্রিন্ট</h2>
+  <div class="row2"><button class="p" id="p1">এই সার্টিফিকেট</button><button class="p" id="pa">সবগুলো (<span id="cnt">1</span> টি)</button></div>
+  <p class="hint">প্রিন্ট ডায়ালগে: Paper <b>A4</b>, Layout <b>Landscape</b>, Margins <b>None</b>, <b>Background graphics</b> চালু। সেরা মানের জন্য “Save as PDF” করে প্রিন্ট দিন। বাটন কাজ না করলে Ctrl+P চাপুন।</p>
+ </div>
+</aside>
+<main class="stage" id="stage">
+ <div class="bar"><button id="pv">◀</button><input type="number" id="ci" min="1" value="1"><span id="tot"></span><button id="nx">▶</button><span class="hint" style="margin:0">প্রিভিউ</span></div>
+ <div id="sheets"></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const DEF={school:'',upazila:'',district:'',founded:'',year:'২০২৬',hdr:'',bg:'',op:12,bgw:560,hw:92,fz:100,frame:true,bn:true,autoSer:true,serStart:1,autoAtt:true};
+let S=Object.assign({},DEF),rows=[],cur=0;
+try{const t=localStorage.getItem('cert_s');if(t)S=Object.assign(S,JSON.parse(t));}catch(e){}
+function save(){try{localStorage.setItem('cert_s',JSON.stringify(S))}catch(e){try{localStorage.setItem('cert_s',JSON.stringify(Object.assign({},S,{hdr:'',bg:''})))}catch(e2){}}}
+const toBn=v=>S.bn?String(v).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(v);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fz=h=>h.replace(/font-size:([\d.]+)px/g,'font-size:calc($1px*var(--fz))');
+const GL={'ক':'অতিউত্তম','খ':'উত্তম','গ':'সন্তোষজনক','ঘ':'অগ্রগতি প্রয়োজন','A':'অতিউত্তম','B':'উত্তম','C':'সন্তোষজনক','D':'অগ্রগতি প্রয়োজন'};
+const SYN={name:['নাম','শিক্ষার্থীরনাম','name','studentname'],father:['পিতা','পিতারনাম','father','fathername'],mother:['মাতা','মাতারনাম','mother','mothername'],dob:['জন্মতারিখ','জন্ম','dob','dateofbirth','birthdate'],roll:['রোল','রোলনং','রোলনম্বর','roll','rollno'],grade:['গ্রেড','grade'],attain:['অর্জিতমাত্রা','শিখনেরঅর্জিতমাত্রা','মাত্রা','attainment','level'],serial:['ক্রমিক','ক্রমিকসংখ্যা','ক্রমিকনং','serial','sl','slno'],school:['বিদ্যালয়','বিদ্যালয়েরনাম','school','schoolname'],upazila:['উপজেলা','upazila'],district:['জেলা','district'],founded:['প্রতিষ্ঠারসন','সন','founded','established']};
+const LBL={name:'নাম',father:'পিতা',mother:'মাতা',dob:'জন্ম তারিখ',roll:'রোল',grade:'গ্রেড',attain:'অর্জিত মাত্রা',serial:'ক্রমিক',school:'বিদ্যালয়',upazila:'উপজেলা',district:'জেলা',founded:'সন'};
+const norm=h=>String(h).toLowerCase().replace(/[\s.:ঃ_\-()\/]/g,'');
+const pad=n=>String(n).padStart(2,'0');
+function fmtDate(v){
+ if(v instanceof Date&&!isNaN(v)){const d=new Date(v.getTime()+432e5);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
+ if(typeof v==='number'&&v>10000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return pad(d.getUTCDate())+'/'+pad(d.getUTCMonth()+1)+'/'+d.getUTCFullYear();}
+ return String(v==null?'':v).trim();
+}
+function cert(r,i){
+ const sc=r.school||S.school,up=r.upazila||S.upazila,di=r.district||S.district,fo=r.founded||S.founded;
+ const ser=r.serial||(S.autoSer&&rows.length?String(Number(S.serStart||1)+i):'');
+ let att=r.attain;if(!att&&S.autoAtt&&r.grade)att=GL[String(r.grade).trim()]||'';
+ const f=(v,w)=>`<i class="f${w?'':' x'}"${w?` style="width:${w}px"`:''}>${esc(toBn(v==null?'':v))}</i>`;
+ const R=(st,h,extra)=>`<div class="row" style="${st}${extra||''}">${h}</div>`;
+ const yr=esc(toBn(S.year));const hw=Math.max(40,Math.min(160,Number(S.hw)||92)),d1=hw-76,d2=d1+12;
+ const gl=[['৮০ - ১০০%','ক','অতিউত্তম'],['৬০ - ৭৯%','খ','উত্তম'],['৪০ - ৫৯%','গ','সন্তোষজনক'],['৪০% এর কম','ঘ','অগ্রগতি প্রয়োজন']];
+ return fz(`<div class="cert${S.frame?'':' nf'}">
+${S.frame?'<div class="frame"></div><div class="frame2"></div>':''}
+${S.bg?`<img class="bgl" src="${S.bg}" alt="">`:''}
+${S.hdr?`<img class="logo" src="${S.hdr}" alt="" style="left:${552-hw/2}px;top:52px;width:${hw}px;height:${hw}px">`:`<div class="ph" style="left:${552-hw/2}px;top:52px;width:${hw}px;height:${hw}px">লোগো</div>`}
+<div style="left:65px;top:95px;font-size:15px;white-space:nowrap">ক্রমিক সংখ্যা : <b>${esc(toBn(ser))}</b></div>
+<table class="gt"><colgroup><col style="width:86px"><col style="width:34px"><col></colgroup><tr><th>নম্বর</th><th>গ্রেড</th><th>শিখনের অর্জিত মাত্রা</th></tr>${gl.map(g=>`<tr><td>${g[0]}</td><td>${g[1]}</td><td>${g[2]}</td></tr>`).join('')}</table>
+<div class="sh" style="top:${d1}px"><div class="c" style="top:140px;font-size:19.5px;line-height:28px">গণপ্রজাতন্ত্রী বাংলাদেশ সরকার</div>
+<div class="c" style="top:168px;font-size:19.5px;line-height:28px">প্রাথমিক ও গণশিক্ষা মন্ত্রণালয়</div>
+<div class="c" style="top:196px;font-size:15.5px;line-height:24px">প্রাথমিক শিক্ষা অধিদপ্তর</div>
+<div class="c" style="top:223px;font-size:25px;line-height:36px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px">প্রত্যয়নপত্র</div></div><div class="sh" style="top:${d2}px">
+${R('left:227px;top:257px;width:650px;font-size:19.5px;font-weight:700','<span>বিদ্যালয়ের নামঃ</span>'+f(sc)+'<span>সরকারি প্রাথমিক বিদ্যালয়</span>')}
+${R('left:331px;top:300px;width:449px;font-size:16px','<span>উপজেলাঃ</span>'+f(up)+'<span>, জেলা :</span>'+f(di))}
+${R('left:405px;top:333px;width:222px;font-size:16px','<span>বিদ্যালয় প্রতিষ্ঠার সন :</span>'+f(fo))}
+${R('left:120px;top:371px;width:910px','<span>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে,নাম :</span>'+f(r.name)+'<span>।</span>')}
+${R('left:72px;top:415px;width:958px','<span>পিতাঃ</span>'+f(r.father)+'<span>মাতাঃ</span>'+f(r.mother)+'<span>। জন্ম তারিখঃ</span>'+f(r.dob,185)+'<span>।</span>')}
+${R('left:72px;top:458px;width:965px;font-size:16px','<span>রোল নং:</span>'+f(r.roll,100)+'<span>। সে</span>'+f(sc)+`<span>সরকারি প্রাথমিক বিদ্যালয়ে ${yr} ইং শিক্ষাবর্ষে ৫ম শ্রেণিতে অধ্যয়ন শেষে তৃতীয় প্রান্তিক</span>`)}
+${R('left:72px;top:502px;width:703px','<span>মূল্যায়নে অংশগ্রহণ করে</span>'+f(r.grade,60)+'<span>গ্রেডে উত্তীর্ণ হয়েছে । তার শিখনের অর্জিত মাত্রা</span>'+f(att)+'<span>।</span>')}
+<div class="c" style="top:565px;font-size:17.5px;line-height:26px">আমি তার সর্বাঙ্গীণ সাফল্য কামনা করি ।</div></div>
+<div class="sig" style="left:65px;top:691px">শ্রেণি শিক্ষক</div>
+<div class="sig" style="left:810px;top:691px">প্রধান শিক্ষক</div>
+<div class="c" style="top:698px;font-size:14.5px;line-height:20px">সিল</div>
+</div>`);
+}
+function renderAll(){
+ const list=rows.length?rows:[{}];
+ if(cur>=list.length)cur=list.length-1;if(cur<0)cur=0;
+ $('sheets').innerHTML=list.map((r,i)=>`<div class="pg${i===cur?' cur':''}">${cert(r,i)}</div>`).join('');
+ $('tot').textContent='/ '+list.length;$('cnt').textContent=list.length;$('ci').value=cur+1;$('ci').max=list.length;
+}
+function show(i){const n=Math.max(rows.length,1);cur=Math.min(Math.max(i,0),n-1);document.querySelectorAll('.pg').forEach((p,k)=>p.classList.toggle('cur',k===cur));$('ci').value=cur+1;}
+function fit(){const w=$('stage').clientWidth;const s=Math.max(.25,Math.min(1.3,w/1104));document.documentElement.style.setProperty('--s',s);}
+function vars(){const r=document.documentElement.style;r.setProperty('--op',S.op/100);r.setProperty('--bgw',S.bgw);r.setProperty('--fz',S.fz/100);$('opv').textContent=S.op;$('bgwv').textContent=S.bgw;$('fzv').textContent=S.fz;$('hwv').textContent=S.hw;}
+function loadAOA(a){
+ const hi=a.findIndex(r=>r.some(c=>String(c).trim()!==''));if(hi<0)return 'কোনো তথ্য পাওয়া যায়নি';
+ const map={};a[hi].forEach((h,j)=>{const k=norm(h);for(const f in SYN)if(SYN[f].includes(k)&&!(f in map))map[f]=j;});
+ if(!('name' in map))return 'শিরোনাম চেনা যায়নি। প্রথম সারিতে “নাম” সহ শিরোনাম দিন।';
+ rows=[];
+ for(let i=hi+1;i<a.length;i++){const R=a[i];if(!R.some(c=>String(c).trim()!==''))continue;const o={};for(const k in map){const v=R[map[k]];o[k]=(k==='dob'||v instanceof Date)?fmtDate(v):String(v==null?'':v).trim();}rows.push(o);}
+ cur=0;renderAll();
+ return rows.length+' জন শিক্ষার্থীর তথ্য লোড হয়েছে। চিহ্নিত কলাম: '+Object.keys(map).map(k=>LBL[k]).join(', ');
+}
+$('xl').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ if(typeof XLSX==='undefined'){$('st').textContent='Excel লাইব্রেরি লোড হয়নি (ইন্টারনেট দেখুন)। পেস্ট পদ্ধতি ব্যবহার করুন।';return;}
+ const rd=new FileReader();
+ rd.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];$('st').textContent=loadAOA(XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}));}catch(err){$('st').textContent='ফাইল পড়া যায়নি: '+err.message;}};
+ rd.readAsArrayBuffer(f);
+};
+$('pl').onclick=()=>{const t=$('paste').value;if(!t.trim()){$('st').textContent='আগে পেস্ট করুন';return;}$('st').textContent=loadAOA(t.split(/\r?\n/).map(l=>l.split('\t')));};
+$('clr').onclick=()=>{rows=[];cur=0;$('st').textContent='তথ্য মুছে ফেলা হয়েছে';renderAll();};
+function img(id,key){$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{S[key]=ev.target.result;save();renderAll();};rd.readAsDataURL(f);e.target.value='';};}
+img('hdr','hdr');img('bg','bg');
+$('rh').onclick=()=>{S.hdr='';save();renderAll();};
+$('rb').onclick=()=>{S.bg='';save();renderAll();};
+const TXT={sc:'school',up:'upazila',di:'district',fo:'founded',yr:'year'};
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{save();renderAll();},150);};
+for(const id in TXT){$(id).value=S[TXT[id]];$(id).oninput=e=>{S[TXT[id]]=e.target.value;later();};}
+$('serstart').value=S.serStart;$('serstart').oninput=e=>{S.serStart=e.target.value;later();};
+[['autoser','autoSer'],['autoatt','autoAtt'],['bn','bn'],['frame','frame']].forEach(([id,k])=>{$(id).checked=S[k];$(id).onchange=e=>{S[k]=e.target.checked;save();renderAll();};});
+$('op').value=S.op;$('bgw').value=S.bgw;
+$('op').oninput=e=>{S.op=+e.target.value;vars();clearTimeout(tm);tm=setTimeout(save,300);};
+$('bgw').oninput=e=>{S.bgw=+e.target.value;vars();clearTimeout(tm);tm=setTimeout(save,300);};
+$('hw').value=S.hw;$('hw').oninput=e=>{S.hw=+e.target.value;vars();later();};
+$('fz').value=S.fz;$('fz').oninput=e=>{S.fz=+e.target.value;vars();clearTimeout(tm);tm=setTimeout(save,300);};
+function useFont(d){const ff=new FontFace('SLCustom','url('+d+')');return ff.load().then(f=>{document.fonts.add(f);$('fst').textContent='ফন্ট লোড হয়েছে';}).catch(()=>{$('fst').textContent='ফন্ট ফাইল পড়া যায়নি';});}
+try{const d=localStorage.getItem('cert_font');if(d)useFont(d);}catch(e){}
+$('fnt').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=ev=>{useFont(ev.target.result).then(()=>{try{localStorage.setItem('cert_font',ev.target.result)}catch(x){$('fst').textContent+=' (পরেরবার আবার আপলোড করতে হতে পারে)';}});};rd.readAsDataURL(f);e.target.value='';};
+$('rf').onclick=()=>{try{localStorage.removeItem('cert_font')}catch(e){}location.reload();};
+$('pv').onclick=()=>show(cur-1);$('nx').onclick=()=>show(cur+1);$('ci').onchange=e=>show((+e.target.value||1)-1);
+function doPrint(m){document.body.dataset.pm=m;try{window.print();}catch(e){alert('প্রিন্ট বাটন ব্লক হয়েছে। Ctrl+P চাপুন বা পেজটি নতুন ট্যাবে খুলুন।');}}
+$('p1').onclick=()=>doPrint('one');$('pa').onclick=()=>doPrint('all');
+window.addEventListener('resize',fit);
+vars();fit();renderAll();fit();
+</script>
+</body>
+</html>
